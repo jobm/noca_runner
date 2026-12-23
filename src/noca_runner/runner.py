@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -27,7 +28,21 @@ def router_running() -> bool:
         return False
 
 
+def _load_router_env() -> None:
+    """Load ~/.noca/router.env into os.environ so the router process gets keys."""
+    p = Path.home() / ".noca" / "router.env"
+    if not p.exists():
+        return
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+
 def start_router() -> None:
+    _load_router_env()
     subprocess.run(["systemctl", "--user", "reset-failed", "noca-router.service"],
                    capture_output=True, text=True)
     # try systemd first
@@ -39,7 +54,13 @@ def start_router() -> None:
                        capture_output=True, text=True)
     time.sleep(2)
     if not router_running():
-        noca("router", "start", check=False)
+        # fallback: no systemd service; start directly with env loaded
+        subprocess.run(["pkill", "-f", "_router-serve"], capture_output=True, text=True)
+        time.sleep(1)
+        subprocess.Popen(["noca", "router", "start"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         env=os.environ)
+        time.sleep(2)
 
 
 def ensure_router() -> None:
@@ -68,31 +89,35 @@ def configure_routes(planning_provider: str, planning_model: str,
                      vision_provider: str, vision_model: str) -> None:
     """Update both NOCA routes to the given providers/models."""
     ensure_router()
-    noca("router", "route", "update", "noca/planning",
-         "--provider", planning_provider, "--model", planning_model,
-         "--capability", "chat", "--timeout", "600", check=False)
-    noca("router", "route", "update", "noca/general",
-         "--provider", vision_provider, "--model", vision_model,
-         "--capability", "chat", "--timeout", "600", check=False)
-    # fallback: if update fails because route missing, add
+    for alias, provider, model in (("noca/planning", planning_provider, planning_model),
+                                 ("noca/general", vision_provider, vision_model)):
+        r = noca("router", "route", "update", alias,
+                 "--provider", provider, "--model", model,
+                 "--capability", "chat", "--timeout", "600", check=False)
+        if r.returncode != 0:
+            noca("router", "route", "add",
+                 "--alias", alias, "--provider", provider, "--model", model,
+                 "--capability", "chat", "--timeout", "600", check=False)
     # restart to apply routes/env
+    restart_router()
+
+
+
+def restart_router() -> None:
+    """Restart the router, using systemd if available, else direct."""
+    _load_router_env()
     subprocess.run(["systemctl", "--user", "reset-failed", "noca-router.service"],
                    capture_output=True, text=True)
     subprocess.run(["systemctl", "--user", "restart", "noca-router.service"],
                    capture_output=True, text=True)
     time.sleep(2)
-
-
-def add_or_update_provider(name: str, ptype: str, base_url: str,
-                           api_key_env: str) -> None:
-    # try update first
-    r = noca("router", "provider", "update", name,
-             "--type", ptype, "--base-url", base_url,
-             "--api-key-env", api_key_env, check=False)
-    if r.returncode != 0:
-        noca("router", "provider", "create",
-             "--name", name, "--type", ptype, "--base-url", base_url,
-             "--api-key-env", api_key_env)
+    if not router_running():
+        subprocess.run(["pkill", "-f", "_router-serve"], capture_output=True, text=True)
+        time.sleep(1)
+        subprocess.Popen(["noca", "router", "start"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         env=os.environ)
+        time.sleep(2)
 
 
 def run_task(instruction: str, task_id: Optional[str] = None,

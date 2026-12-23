@@ -41,7 +41,7 @@ echo "==> Creating sandbox 'docs-native' if it does not exist"
 noca sandbox create --name docs-native 2>/dev/null || echo "Sandbox may already exist; continuing."
 
 echo "==> Installing noca-runner"
-pip install -e "$PROJECT_DIR"
+pip install -e "$PROJECT_DIR" --break-system-packages
 
 echo "==> Running interactive backend setup"
 noca-run setup
