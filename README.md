@@ -62,6 +62,17 @@
 
 ## Install NOCA first (prerequisite)
 
+You can do everything by hand, or use the bootstrap script:
+
+```bash
+cd ~/Documents/programming/ai/noca-runner
+bash scripts/bootstrap.sh
+```
+
+The script checks tools, installs the NOCA CLI, starts the gateway, creates the
+`docs-native` sandbox, installs `noca-runner`, and runs `noca-run setup`.
+
+
 `noca-run` does not install NOCA. You must install NOCA yourself before using
 this tool.
 
@@ -70,9 +81,13 @@ this tool.
 - Linux amd64 or arm64, macOS Apple Silicon, or Windows through WSL2.
 - A running systemd user manager (`systemctl --user` works).
 - Docker CLI plus a running Linux container engine.
-- Cosign (for image verification).
+- Cosign (for image verification). NOCA looks for it at `/usr/bin/cosign`,
+  `/usr/local/bin/cosign`, or `/opt/homebrew/bin/cosign`.
 - `lsof`, `curl`, `tar`, `sha256sum`.
 - Multipass (only if you create VM targets).
+- A credentials backend on Linux: an unlocked Secret Service login collection,
+  or the systemd backend with working `systemd-creds --user` encryption.
+  Check it with `noca credentials doctor`.
 
 ### Install the NOCA CLI
 
