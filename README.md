@@ -60,7 +60,48 @@
 - `noca` CLI available on `PATH`
 - For local backends: user-level `systemd` services / `llama.cpp` endpoints (see [Local Models](#local-models))
 
-## Installation
+## Install NOCA first (prerequisite)
+
+`noca-run` does not install NOCA. You must install NOCA yourself before using
+this tool.
+
+### Platform requirements
+
+- Linux amd64 or arm64, macOS Apple Silicon, or Windows through WSL2.
+- A running systemd user manager (`systemctl --user` works).
+- Docker CLI plus a running Linux container engine.
+- Cosign (for image verification).
+- `lsof`, `curl`, `tar`, `sha256sum`.
+- Multipass (only if you create VM targets).
+
+### Install the NOCA CLI
+
+Pick a release tag and keep it the same for every step. This guide uses
+`v0.0.1`.
+
+```bash
+NOCA_TAG=v0.0.1
+curl -fsSL "https://github.com/NVIDIA/NOCA/releases/download/$NOCA_TAG/install.sh" \
+  | NOCA_INSTALL_VERSION="$NOCA_TAG" sh
+export PATH="$HOME/.local/bin:$PATH"
+noca version
+```
+
+Add the PATH export to your shell config so future terminals find `noca`.
+
+### Start the gateway and create a sandbox
+
+```bash
+noca gateway start
+noca sandbox create --name docs-native
+```
+
+Then add a model provider and the two routes. `noca-run setup` does this for
+you after NOCA is running. For details, see the NOCA quickstart:
+https://docs.nvidia.com/noca/latest/docs/quickstart
+
+## Install
+ation
 
 ```bash
 git clone https://github.com/jobm/noca_runner.git noca-runner
