@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noca-runner"
+version = "0.1.0"
+description = "CLI engine to configure models and run NOCA tasks end to end"
+requires-python = ">=3.10"
+dependencies = [
+    "typer>=0.9",
+    "rich>=13",
+    "pyyaml>=6",
+    "httpx>=0.25",
+    "prompt_toolkit>=3",
+]
+
+[project.scripts]
+noca-run = "noca_runner.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
