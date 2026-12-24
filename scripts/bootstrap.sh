@@ -3,7 +3,7 @@
 # Usage:  bash scripts/bootstrap.sh
 set -euo pipefail
 
-NOCA_TAG="${NOCA_TAG:-v0.0.1}"
+NOCA_TAG="${NOCA_TAG:-v0.0.2}"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "==> Checking required tools"

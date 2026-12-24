@@ -5,17 +5,14 @@
 - Unit tests pass: 10/10.
 - Hosted DeepSeek backend is configured and the router is running.
 - `noca-run status` works.
-- `noca-run run` fails before a task starts because the sandbox is not linked to a VM.
+- `noca-run run` now completes a screenshot task end to end.
 
-## Blocker (not from noca-runner code)
-- Command: `noca sandbox link docs-native local`
-- Error: `secure sandbox credential delivery failed; compatible agent and stdin transport required`
-- This is the known NOCA issue #68 (Landlock `/dev/shm` policy on Linux).
-- Until NOCA fixes linking, `noca-run run` cannot start a task on this Linux sandbox.
+## Resolved blocker
+- The Linux sandbox link failure was caused by NOCA v0.0.1.
+- Upgrade NOCA to v0.0.2 or later, then run `noca sandbox link docs-native local`.
+- Verified link succeeds and `noca-run run "Take a screenshot..."` completes with status `succeeded`.
 
-## Next steps
-1. Re-test `noca sandbox link docs-native local` after a NOCA update.
-2. If linking succeeds, run `noca-run run "Say hello"` and capture the result.
-3. If NOCA still fails, test on a supported operator setup (macOS/Apple Silicon or a NOCA-supported Linux environment).
-4. After end-to-end success, remove or archive this blocker note.
-5. Optional: improve `noca-run run` error output to point to the sandbox link step and NOCA issue #68.
+## Notes
+- Use NOCA v0.0.2+ on Linux operators.
+- Do not use unlinked v0.0.1 sandboxes for task execution.
+- If a task loops or does not finish, stop it with `noca task stop` and retry with a clearer instruction.

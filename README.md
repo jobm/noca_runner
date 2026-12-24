@@ -92,10 +92,10 @@ this tool.
 ### Install the NOCA CLI
 
 Pick a release tag and keep it the same for every step. This guide uses
-`v0.0.1`.
+`v0.0.2` (required on Linux operators for sandbox linking).
 
 ```bash
-NOCA_TAG=v0.0.1
+NOCA_TAG=v0.0.2
 curl -fsSL "https://github.com/NVIDIA/NOCA/releases/download/$NOCA_TAG/install.sh" \
   | NOCA_INSTALL_VERSION="$NOCA_TAG" sh
 export PATH="$HOME/.local/bin:$PATH"
